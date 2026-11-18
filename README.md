@@ -180,10 +180,10 @@ python main.py all --src /шлях/до/coursework/outputs --quick
 | `summary_by_cloud.csv` | розбивка по хмарах |
 | `summary_overall.csv` | підсумок по варіантах |
 | `REPORT_DATA.md` | зведення таблиць і висновків |
-| `figures/fig_noise.png`, `fig_outliers.png`, `fig_overlap.png`, `fig_init.png` | залежність похибок і успішності від фактора |
-| `figures/fig_cost.png` | час і число ітерацій |
+| `figures/{noise,outliers,overlap,init}_{er,et,success}.png` | по три окремі графіки на фактор: медіана E_R, медіана E_t, частка успішних запусків |
+| `figures/cost_time.png`, `figures/cost_iters.png` | середній час і кількість ітерацій |
 | `figures/fig_arch.png` | схема архітектури |
-| `figures/clouds/` | знімки вхідних хмар і пари до/після реєстрації |
+| `figures/clouds/` | `cloud_sfm_patchmatch.png`, `cloud_sfm.png`, `cloud_stereo.png`, `pair_before.png`, `pair_after.png` |
 
 ### Підсумок по всіх запусках
 
@@ -222,7 +222,7 @@ python main.py all --src /шлях/до/coursework/outputs --quick
 │   ├── geometry/           transform.py, features.py
 │   ├── icp/                core.py, solvers.py, losses.py, variants.py
 │   ├── experiments/        pairs.py, scenarios.py, runner.py
-│   ├── evaluation/         metrics.py, aggregate.py, plots.py, snapshots.py
+│   ├── evaluation/         metrics.py, aggregate.py, plots.py, snapshots.py, draw_arch.py
 │   └── verification/       open3d_check.py
 ├── tests/                  pytest
 └── results/                таблиці та рисунки
