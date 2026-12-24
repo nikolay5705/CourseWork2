@@ -38,7 +38,7 @@ Open3D використовується лише для читання/запи�
 - ОС: macOS (Apple Silicon), Linux. На Windows має працювати, але не перевірялось
 - Оперативна пам'ять: від 8 ГБ (під час підготовки обробляються хмари на ~9 млн точок)
 - Вільне місце на диску: близько 1 ГБ (копії трьох вхідних хмар)
-- Час повного прогону: 10–15 хвилин на 12-ядерному Mac; швидка перевірка (`--quick`) близько хвилини
+- Час повного прогону: 10–15 хвилин на Mac з процесором Apple M2 Pro; швидка перевірка (`--quick`) близько хвилини
 
 Залежності (`requirements.txt`): NumPy (<2), SciPy, pandas, Matplotlib, joblib, threadpoolctl, Open3D 0.18.0, pytest.
 
@@ -180,9 +180,12 @@ python main.py all --src /шлях/до/coursework/outputs --quick
 | `summary_by_cloud.csv` | розбивка по хмарах |
 | `summary_overall.csv` | підсумок по варіантах |
 | `REPORT_DATA.md` | зведення таблиць і висновків |
+| `FIGURES_FOR_REPORT.md` | опис усіх рисунків, підписи й висновки для тексту курсової |
+| `figures/fig_{noise,outliers,overlap,init}.png`, `figures/fig_cost.png` | об'єднані рисунки (3 і 2 панелі) |
 | `figures/{noise,outliers,overlap,init}_{er,et,success}.png` | по три окремі графіки на фактор: медіана E_R, медіана E_t, частка успішних запусків |
 | `figures/cost_time.png`, `figures/cost_iters.png` | середній час і кількість ітерацій |
 | `figures/fig_arch.png` | схема архітектури |
+| `figures/registration/` | результат реєстрації для чотирьох сценаріїв (`python -m src.experiments.show_results`) |
 | `figures/clouds/` | `cloud_sfm_patchmatch.png`, `cloud_sfm.png`, `cloud_stereo.png`, `pair_before.png`, `pair_after.png` |
 
 ### Підсумок по всіх запусках
@@ -206,6 +209,24 @@ python main.py all --src /шлях/до/coursework/outputs --quick
 
 Власні реалізації p2p, p2plane і GICP звіряються з Open3D на парі без шуму й викидів. p2p і p2plane збігаються з Open3D з точністю до 0,004° та 0,002 %. У GICP розбіжність обертання становить 0,074°, що пов'язано з відмінностями у схемі регуляризації та критерії зупинки Open3D. Робастні варіанти не верифікуються, бо в Open3D інша схема оцінки масштабу.
 
+## Візуалізація реєстрації
+
+Окремий скрипт показує, як кожен варіант суміщає одну й ту саму пару хмар. Він лише читає підготовлені хмари (`data/prepared`) і не змінює результати експерименту. Пара генерується тим самим `make_pair()` і з тими самими сідами, що й в основному прогоні, тому `E_R` і `E_t` на рисунках збігаються з відповідними рядками `results/raw.csv`.
+
+```bash
+python -m src.experiments.show_results [--cloud sfm_patchmatch] [--seed 0] [--out results/figures/registration]
+```
+
+Сценарії: `control` (σ = 0, ρ = 0, θ = 10°), `outliers` (ρ = 0,40), `noise` (σ = 0,03), `init` (θ = 60°).
+
+Для кожного сценарію створюються:
+
+- `<сценарій>.png`: шість колонок («До реєстрації» і п'ять варіантів), у кожній два вигляди: спереду (видно отвір у хмарі) і збоку;
+- `<сценарій>_2x3.png`: те саме в два ряди по три варіанти, зручно для Word;
+- `<сценарій>/<варіант>.png` і `<сценарій>/before.png`: окремі зображення для презентації (спереду й збоку поруч).
+
+На панелях Q сірий, S після реєстрації синій, викиди червоні (ті з них, що виходять за межі кадру, не показуються). Усі панелі мають однаковий кут огляду й масштаб; повторний запуск перезаписує папку `registration/` повністю. Підпис кожної панелі містить `E_R`, `E_t` та «успіх» чи «невдача» (порогами 2° і 2 %).
+
 ## Структура проєкту
 
 ```
@@ -221,7 +242,7 @@ python main.py all --src /шлях/до/coursework/outputs --quick
 │   ├── data/               loader.py, prepare.py
 │   ├── geometry/           transform.py, features.py
 │   ├── icp/                core.py, solvers.py, losses.py, variants.py
-│   ├── experiments/        pairs.py, scenarios.py, runner.py
+│   ├── experiments/        pairs.py, scenarios.py, runner.py, show_results.py
 │   ├── evaluation/         metrics.py, aggregate.py, plots.py, snapshots.py, draw_arch.py
 │   └── verification/       open3d_check.py
 ├── tests/                  pytest

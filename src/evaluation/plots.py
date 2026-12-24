@@ -23,7 +23,6 @@ COLORS = {
 }
 MARKERS = {"p2p": "o", "p2plane": "s", "gicp": "^", "huber": "D", "tukey": "v"}
 LOG_FLOOR = 1e-4
-OLD_FILES = ["fig_noise.png", "fig_outliers.png", "fig_overlap.png", "fig_init.png", "fig_cost.png"]
 
 FACTORS = {
     "noise": "Рівень шуму σ, частка діагоналі",
@@ -43,9 +42,7 @@ def _save(fig, path):
     plt.close(fig)
 
 
-def _factor_panel(sub, scenario, suffix, col, ylabel, log, out_dir):
-    fig, ax = plt.subplots(figsize=FIGSIZE)
-
+def _draw_factor(ax, sub, scenario, col, ylabel, log):
     for v in config.VARIANTS:
         d = sub[sub["variant"] == v]
         y = d[col].to_numpy(dtype=float)
@@ -68,22 +65,31 @@ def _factor_panel(sub, scenario, suffix, col, ylabel, log, out_dir):
 
     if scenario == "overlap":
         ax.invert_xaxis()
-    ax.legend(
-        loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol=3,
-        fontsize=FONT, frameon=False,
-    )
-    _save(fig, out_dir / f"{scenario}_{suffix}.png")
 
 
 def _factor_figures(summary, scenario, out_dir):
     sub = summary[summary["scenario"] == scenario]
 
     for suffix, col, ylabel, log in PANELS:
-        _factor_panel(sub, scenario, suffix, col, ylabel, log, out_dir)
+        fig, ax = plt.subplots(figsize=FIGSIZE)
+        _draw_factor(ax, sub, scenario, col, ylabel, log)
+        ax.legend(
+            loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol=3,
+            fontsize=FONT, frameon=False,
+        )
+        _save(fig, out_dir / f"{scenario}_{suffix}.png")
+
+    fig, axes = plt.subplots(1, 3, figsize=(18, 5.0))
+
+    for ax, (suffix, col, ylabel, log) in zip(axes, PANELS):
+        _draw_factor(ax, sub, scenario, col, ylabel, log)
+    handles, labels = axes[0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc="lower center", ncol=5, fontsize=FONT, frameon=False)
+    fig.tight_layout(rect=(0, 0.08, 1, 1))
+    _save(fig, out_dir / f"fig_{scenario}.png")
 
 
-def _bar_figure(data, col, ylabel, fname, out_dir, fmt):
-    fig, ax = plt.subplots(figsize=FIGSIZE)
+def _draw_bars(ax, data, col, ylabel, fmt):
     labels = [VARIANTS[v].label for v in config.VARIANTS]
     values = data[col].to_numpy(dtype=float)
     bars = ax.bar(labels, values, color=[COLORS[v] for v in config.VARIANTS], width=0.65)
@@ -99,21 +105,31 @@ def _bar_figure(data, col, ylabel, fname, out_dir, fmt):
     ax.tick_params(axis="y", labelsize=FONT - 1)
     ax.grid(True, axis="y", alpha=0.25)
     ax.set_axisbelow(True)
-    _save(fig, out_dir / fname)
 
 
 def _cost_figures(overall, out_dir):
     data = overall.set_index("variant").loc[config.VARIANTS]
-    _bar_figure(data, "time_ms", "Середній час одного запуску, мс", "cost_time.png", out_dir, ".0f")
-    _bar_figure(data, "iters", "Середня кількість ітерацій", "cost_iters.png", out_dir, ".1f")
+    bars = [
+        ("time_ms", "Середній час одного запуску, мс", "cost_time.png", ".0f"),
+        ("iters", "Середня кількість ітерацій", "cost_iters.png", ".1f"),
+    ]
+
+    for col, ylabel, fname, fmt in bars:
+        fig, ax = plt.subplots(figsize=FIGSIZE)
+        _draw_bars(ax, data, col, ylabel, fmt)
+        _save(fig, out_dir / fname)
+
+    fig, axes = plt.subplots(1, 2, figsize=(15, 4.8))
+
+    for ax, (col, ylabel, fname, fmt) in zip(axes, bars):
+        _draw_bars(ax, data, col, ylabel, fmt)
+    fig.tight_layout()
+    _save(fig, out_dir / "fig_cost.png")
 
 
 def make_all(tables, out_dir):
     fig_dir = out_dir / "figures"
     fig_dir.mkdir(parents=True, exist_ok=True)
-
-    for name in OLD_FILES:
-        (fig_dir / name).unlink(missing_ok=True)
 
     for scenario in FACTORS:
         _factor_figures(tables["summary_by_scenario"], scenario, fig_dir)
