@@ -133,6 +133,8 @@ python main.py all --src /шлях/до/coursework/outputs --quick
 | `python main.py run [--quick] [--fresh]` | запускає серію експериментів, пише `results/raw.csv` |
 | `python main.py analyze [--quick]` | агрегує результати, будує таблиці `summary_*.csv` і графіки |
 | `python main.py snapshots [--quick]` | будує знімки хмар і пари до/після реєстрації |
+| `python -m src.evaluation.stats` | довірчі інтервали й критерій Мак-Немара, пише `results/stats_overall.csv` і `stats_by_level.csv` |
+| `python -m src.evaluation.report_figures` | будує рисунки звіту в `results/figures/report/` (потрібен `summary_dmax.csv`) |
 | `python main.py all [--src DIR] [--quick] [--force] [--fresh]` | усе вищеперелічене по порядку |
 
 **Відновлення після переривання.** Після кожної хмари результати дописуються в `results/raw_partial/<хмара>.csv`. При повторному `run` готові хмари пропускаються. Щоб почати з нуля, додайте `--fresh`.
@@ -189,6 +191,8 @@ python main.py all --src /шлях/до/coursework/outputs --quick
 | `summary_by_cloud.csv` | розбивка по хмарах |
 | `summary_overall.csv` | підсумок по варіантах |
 | `raw_limit50.csv`, `summary_overall_limit50.csv` | попередні результати з лімітом 50 ітерацій, для порівняння |
+| `stats_overall.csv`, `stats_by_level.csv` | 95 % довірчі інтервали частки успіху та порівняння з лідером (Мак-Немар, поправка Холма) |
+| `figures/report/` | шість рисунків для звіту: `noise`, `outliers`, `overlap`, `init`, `convergence`, `dmax` |
 | `dmax.csv`, `summary_dmax.csv`, `figures/dmax_success.png` | серія впливу порога d_max |
 | `REPORT_DATA.md` | зведення таблиць і висновків |
 | `FIGURES_FOR_REPORT.md` | опис усіх рисунків, підписи й висновки для тексту курсової |
@@ -215,7 +219,7 @@ python main.py all --src /шлях/до/coursework/outputs --quick
 
 - на чистих даних усі варіанти досягають 100 % успіху;
 - робастні варіанти (особливо Tukey) стійкі до викидів і часткового перекриття;
-- при найбільшому шумі (σ = 0,03) найкращий Point-to-plane, при великих початкових кутах (45–60°) Point-to-point;
+- при найбільшому шумі (σ = 0,03) найвищу частку успіху має Point-to-plane, при великих початкових кутах (45–60°) Point-to-point, але їхня перевага над найближчими варіантами статистично не доведена;
 - GICP зациклюється у 27 % запусків, Point-to-plane у 15 %, решта майже завжди сходиться;
 - GICP найдорожчий за часом.
 
@@ -267,9 +271,10 @@ python -m src.experiments.show_results [--cloud sfm_patchmatch] [--seed 0] [--ou
 │   ├── geometry/           transform.py, features.py
 │   ├── icp/                core.py, solvers.py, losses.py, variants.py
 │   ├── experiments/        pairs.py, scenarios.py, runner.py, show_results.py, dmax_sweep.py
-│   ├── evaluation/         metrics.py, aggregate.py, plots.py, snapshots.py, draw_arch.py
+│   ├── evaluation/         metrics.py, aggregate.py, plots.py, snapshots.py, draw_arch.py,
+│   │                       stats.py, report_figures.py
 │   └── verification/       open3d_check.py
-├── tests/                  pytest
+├── tests/                  pytest (25 тестів), зокрема test_stopping.py, test_stats.py
 └── results/                таблиці та рисунки
 ```
 
@@ -279,7 +284,7 @@ python -m src.experiments.show_results [--cloud sfm_patchmatch] [--seed 0] [--ou
 python -m pytest
 ```
 
-Перевіряються геометричні функції, всі п'ять розв'язувачів на ідеальних відповідностях, генерація пар (відсутність спільних точок, частка перекриття, еталонне перетворення), перевага робастних варіантів над Point-to-plane при 30 % викидів, а також причини зупинки (зациклення, ліміт, невдача).
+Усього 25 тестів. Перевіряються геометричні функції, всі п'ять розв'язувачів на ідеальних відповідностях, генерація пар (відсутність спільних точок, частка перекриття, еталонне перетворення), перевага робастних варіантів над Point-to-plane при 30 % викидів, а також причини зупинки (зациклення, ліміт, невдача) і статистичні функції (інтервал Вілсона, критерій Мак-Немара, поправка Холма).
 
 ## Вирішення проблем
 

@@ -38,17 +38,17 @@ MARGIN_X = 6.78
 BUS_X = 3.5
 
 BLOCKS = {
-    1: ((2.7, TOP_Y, 2.1, TOP_H), "main.py", ["Точка входу, CLI:", "prepare | verify | run |", "analyze | all"]),
+    1: ((2.7, TOP_Y, 2.1, TOP_H), "main.py", ["Точка входу, CLI:", "prepare | verify | run |", "analyze | snapshots | all"]),
     2: ((5.2, TOP_Y, 1.7, TOP_H), "config.py", ["Константи, шляхи,", "рівні факторів"]),
     11: ((0.3, TOP_Y, 2.2, TOP_H), "data/", ["sfm_patchmatch.ply,", "sfm.ply, stereo.ply", "(~/Course_Work_Data/", "outputs)"]),
     3: ((COL_L[0], R1_Y, COL_L[1], BLK_H), "src/data/", ["prepare.py: завантаження,", "очищення, вокселізація,", "нормалізація; loader.py"]),
-    6: ((COL_R[0], R1_Y, COL_R[1], BLK_H), "src/experiments/", ["pairs.py (пари, шум, викиди,", "перекриття), scenarios.py,", "runner.py (joblib)"]),
+    6: ((COL_R[0], R1_Y, COL_R[1], BLK_H), "src/experiments/", ["pairs.py (пари, чинники),", "scenarios.py, runner.py,", "dmax_sweep.py (поріг d_max)"]),
     4: ((COL_L[0], R2_Y, COL_L[1], BLK_H), "src/geometry/", ["transform.py (обертання,", "похибки), features.py", "(нормалі, коваріації)"]),
     5: ((COL_R[0], R2_Y, COL_R[1], BLK_H), "src/icp/", ["core.py (цикл ICP), solvers.py,", "losses.py, variants.py (p2p,", "p2plane, GICP, Huber, Tukey)"]),
-    7: ((COL_L[0], R3_Y, COL_L[1], BLK_H), "src/evaluation/", ["metrics.py (E_R, E_t, E_pts),", "aggregate.py, plots.py,", "snapshots.py, draw_arch.py"]),
+    7: ((COL_L[0], R3_Y, COL_L[1], BLK_H), "src/evaluation/", ["metrics.py, aggregate.py,", "stats.py, plots.py,", "report_figures.py, snapshots.py"]),
     8: ((COL_R[0], R3_Y, COL_R[1], BLK_H), "src/verification/", ["open3d_check.py: порівняння", "з Open3D (p2p, p2plane, GICP)"]),
-    9: ((0.4, RES_Y, 3.8, RES_H), "results/", ["raw.csv, cloud_stats.csv, verification.csv,", "summary_*.csv, figures/, REPORT_DATA.md"]),
-    10: ((4.6, RES_Y, 2.3, RES_H), "tests/", ["pytest: геометрія,", "розв'язувачі, пари,", "варіанти ICP"]),
+    9: ((0.4, RES_Y, 3.8, RES_H), "results/", ["raw.csv, dmax.csv, verification.csv,", "summary_*.csv, stats_*.csv, figures/,", "REPORT_DATA.md"]),
+    10: ((4.6, RES_Y, 2.3, RES_H), "tests/", ["pytest: геометрія, пари,", "розв'язувачі, варіанти,", "зупинка, статистика"]),
 }
 
 LEGEND = [
