@@ -23,6 +23,11 @@ COLORS = {
 }
 MARKERS = {"p2p": "o", "p2plane": "s", "gicp": "^", "huber": "D", "tukey": "v"}
 LOG_FLOOR = 1e-4
+STOPS = [
+    ("conv", "Зійшовся", "#2ca02c"),
+    ("cycle", "Зациклився", "#ff7f0e"),
+    ("limit", "Вичерпав ліміт", "#7f7f7f"),
+]
 
 FACTORS = {
     "noise": "Рівень шуму σ, частка діагоналі",
@@ -35,6 +40,8 @@ PANELS = [
     ("et", "Et_med", "Медіана похибки зсуву E_t, % діагоналі", True),
     ("success", "success", "Частка успішних запусків", False),
 ]
+
+ITERS_PANEL = ("iters", "iters_conv", "Медіана ітерацій до збіжності", False)
 
 
 def _save(fig, path):
@@ -56,8 +63,10 @@ def _draw_factor(ax, sub, scenario, col, ylabel, log):
 
     if log:
         ax.set_yscale("log")
-    else:
+    elif col == "success":
         ax.set_ylim(0, 1.05)
+    else:
+        ax.set_ylim(bottom=0)
     ax.set_xlabel(FACTORS[scenario], fontsize=FONT)
     ax.set_ylabel(ylabel, fontsize=FONT)
     ax.tick_params(labelsize=FONT - 1)
@@ -70,7 +79,7 @@ def _draw_factor(ax, sub, scenario, col, ylabel, log):
 def _factor_figures(summary, scenario, out_dir):
     sub = summary[summary["scenario"] == scenario]
 
-    for suffix, col, ylabel, log in PANELS:
+    for suffix, col, ylabel, log in PANELS + [ITERS_PANEL]:
         fig, ax = plt.subplots(figsize=FIGSIZE)
         _draw_factor(ax, sub, scenario, col, ylabel, log)
         ax.legend(
@@ -111,7 +120,7 @@ def _cost_figures(overall, out_dir):
     data = overall.set_index("variant").loc[config.VARIANTS]
     bars = [
         ("time_ms", "Середній час одного запуску, мс", "cost_time.png", ".0f"),
-        ("iters", "Середня кількість ітерацій", "cost_iters.png", ".1f"),
+        ("iters_conv", "Медіана ітерацій до збіжності", "cost_iters.png", ".0f"),
     ]
 
     for col, ylabel, fname, fmt in bars:
@@ -127,6 +136,27 @@ def _cost_figures(overall, out_dir):
     _save(fig, out_dir / "fig_cost.png")
 
 
+def _stop_figure(overall, out_dir):
+    data = overall.set_index("variant").loc[config.VARIANTS]
+    labels = [VARIANTS[v].label for v in config.VARIANTS]
+    bottom = np.zeros(len(labels))
+    fig, ax = plt.subplots(figsize=FIGSIZE)
+
+    for col, label, color in STOPS:
+        values = data[col].to_numpy(dtype=float) * 100.0
+        ax.bar(labels, values, bottom=bottom, label=label, color=color, width=0.65)
+
+        for i, value in enumerate(values):
+            if value >= 4.0:
+                ax.text(i, bottom[i] + value / 2, f"{value:.0f}%", ha="center", va="center", fontsize=FONT, color="white")
+        bottom += values
+    ax.set_ylim(0, 100)
+    ax.set_ylabel("Частка запусків, %", fontsize=FONT)
+    ax.tick_params(labelsize=FONT - 1)
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.1), ncol=3, fontsize=FONT, frameon=False)
+    _save(fig, out_dir / "stop_reasons.png")
+
+
 def make_all(tables, out_dir):
     fig_dir = out_dir / "figures"
     fig_dir.mkdir(parents=True, exist_ok=True)
@@ -134,4 +164,5 @@ def make_all(tables, out_dir):
     for scenario in FACTORS:
         _factor_figures(tables["summary_by_scenario"], scenario, fig_dir)
     _cost_figures(tables["summary_overall"], fig_dir)
+    _stop_figure(tables["summary_overall"], fig_dir)
     draw_arch(fig_dir)

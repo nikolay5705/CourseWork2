@@ -51,7 +51,7 @@ def build_case(P, cloud, scenario, seed):
     results = {}
 
     for variant in config.VARIANTS:
-        R, t, iters, converged, ms = icp(variant, S, Q)
+        R, t, iters, stop, ms = icp(variant, S, Q)
         e_r, e_t, _ = errors(R, t, R_gt, t_gt, S_clean, c)
         results[variant] = dict(
             aligned=S @ R.T + t, e_r=e_r, e_t=e_t, ok=is_success(e_r, e_t), iters=iters,

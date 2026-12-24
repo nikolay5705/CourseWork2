@@ -10,7 +10,7 @@ from src.data.prepare import load_prepared, write_cloud_stats
 from src.evaluation.metrics import errors, is_success
 from src.experiments.pairs import make_pair
 from src.experiments.scenarios import n_levels, scenario_names, scenario_params
-from src.icp.core import icp
+from src.icp.core import CONVERGED, icp
 
 
 def pair_rng(seed, cloud, scenario, level):
@@ -30,7 +30,7 @@ def run_pair(cloud, P, scenario, level, seed, n_work):
 
     with threadpool_limits(limits=1):
         for variant in config.VARIANTS:
-            R, t, iters, converged, ms = icp(variant, S, Q)
+            R, t, iters, stop, ms = icp(variant, S, Q)
             e_r, e_t, e_pts = errors(R, t, R_gt, t_gt, S_clean, c)
             rows.append(
                 dict(
@@ -45,7 +45,8 @@ def run_pair(cloud, P, scenario, level, seed, n_work):
                     E_pts_pct=e_pts,
                     iters=iters,
                     time_ms=ms,
-                    converged=bool(converged),
+                    stop=stop,
+                    converged=stop == CONVERGED,
                     success=is_success(e_r, e_t),
                 )
             )

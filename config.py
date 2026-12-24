@@ -25,9 +25,10 @@ STEREO_PERCENTILES = (1.0, 99.0)
 
 SEEDS = 20
 DMAX = 0.2
-MAX_ITER = 50
+MAX_ITER = 1000
 TOL_ROT = 2e-5
 TOL_TRANS = 2e-5
+CYCLE_TOL = 1e-6
 PCA_K = 15
 GICP_EPS = 1e-3
 HUBER_K = 1.345
@@ -53,7 +54,7 @@ BASELINE_SIGMA = 0.002
 
 RAW_COLUMNS = [
     "cloud", "scenario", "level", "level_value", "seed", "variant",
-    "E_R_deg", "E_t_pct", "E_pts_pct", "iters", "time_ms", "converged", "success",
+    "E_R_deg", "E_t_pct", "E_pts_pct", "iters", "time_ms", "stop", "converged", "success",
 ]
 
 

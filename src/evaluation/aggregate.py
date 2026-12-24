@@ -12,6 +12,19 @@ def _q3(x):
     return x.quantile(0.75)
 
 
+def _stops(g):
+    return pd.DataFrame(
+        {
+            "iters_conv": g.apply(
+                lambda d: d.loc[d["stop"] == "converged", "iters"].median(), include_groups=False
+            ),
+            "conv": g["stop"].agg(lambda s: (s == "converged").mean()),
+            "cycle": g["stop"].agg(lambda s: (s == "cycle").mean()),
+            "limit": g["stop"].agg(lambda s: (s == "limit").mean()),
+        }
+    )
+
+
 def summary_by_scenario(raw):
     g = raw.groupby(["scenario", "level", "level_value", "variant"], sort=False)
     out = g.agg(
@@ -23,7 +36,7 @@ def summary_by_scenario(raw):
         success=("success", "mean"),
         iters=("iters", "mean"),
         time_ms=("time_ms", "mean"),
-    ).reset_index()
+    ).join(_stops(g)).reset_index()
     order = {s: i for i, s in enumerate(config.SWEEPS)}
     vorder = {v: i for i, v in enumerate(config.VARIANTS)}
     out["_s"] = out["scenario"].map(order)
@@ -32,7 +45,7 @@ def summary_by_scenario(raw):
 
     return out[
         ["scenario", "level", "level_value", "variant", "ER_med", "ER_q1", "ER_q3",
-         "Et_med", "Ep_med", "success", "iters", "time_ms"]
+         "Et_med", "Ep_med", "success", "iters", "time_ms", "iters_conv", "conv", "cycle", "limit"]
     ].drop(columns=["level"]).reset_index(drop=True)
 
 
@@ -41,14 +54,15 @@ def summary_baseline(raw):
         (raw["scenario"] == "noise")
         & np.isclose(raw["level_value"], config.BASELINE_SIGMA)
     ]
-    g = sub.groupby("variant").agg(
+    grouped = sub.groupby("variant")
+    g = grouped.agg(
         ER_med=("E_R_deg", "median"),
         Et_med=("E_t_pct", "median"),
         Ep_med=("E_pts_pct", "median"),
         success=("success", "mean"),
         iters=("iters", "mean"),
         time_ms=("time_ms", "mean"),
-    )
+    ).join(_stops(grouped))
 
     return g.reindex(config.VARIANTS).reset_index()
 
@@ -67,13 +81,13 @@ def summary_by_cloud(raw):
 
 
 def summary_overall(raw):
-    g = raw.groupby("variant").agg(
+    grouped = raw.groupby("variant")
+    g = grouped.agg(
         ER_med=("E_R_deg", "median"),
         success=("success", "mean"),
         iters=("iters", "mean"),
         time_ms=("time_ms", "mean"),
-        conv=("converged", "mean"),
-    )
+    ).join(_stops(grouped))
 
     return g.reindex(config.VARIANTS).reset_index()
 

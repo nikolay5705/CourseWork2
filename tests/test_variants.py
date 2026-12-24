@@ -11,9 +11,10 @@ def test_clean_pair_all_variants_succeed(cloud):
     S, Q, S_clean, R_gt, t_gt, c = make_pair(cloud, rng, 8000, 0.002, 0.0, 1.0, 10, 0.02)
 
     for v in config.VARIANTS:
-        R, t, iters, conv, ms = icp(v, S, Q)
+        R, t, iters, stop, ms = icp(v, S, Q)
         e_r, e_t, _ = errors(R, t, R_gt, t_gt, S_clean, c)
 
+        assert stop == "converged", (v, stop)
         assert e_r < 2.0 and e_t < 2.0, (v, e_r, e_t)
 
 
