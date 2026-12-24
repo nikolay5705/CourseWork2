@@ -189,6 +189,7 @@ python main.py all --src /шлях/до/coursework/outputs --quick
 | `summary_by_cloud.csv` | розбивка по хмарах |
 | `summary_overall.csv` | підсумок по варіантах |
 | `raw_limit50.csv`, `summary_overall_limit50.csv` | попередні результати з лімітом 50 ітерацій, для порівняння |
+| `dmax.csv`, `summary_dmax.csv`, `figures/dmax_success.png` | серія впливу порога d_max |
 | `REPORT_DATA.md` | зведення таблиць і висновків |
 | `FIGURES_FOR_REPORT.md` | опис усіх рисунків, підписи й висновки для тексту курсової |
 | `figures/fig_{noise,outliers,overlap,init}.png`, `figures/fig_cost.png` | об'єднані рисунки (3 і 2 панелі) |
@@ -221,6 +222,16 @@ python main.py all --src /шлях/до/coursework/outputs --quick
 ### Верифікація
 
 Власні реалізації p2p, p2plane і GICP звіряються з Open3D на парі без шуму й викидів. p2p і p2plane збігаються з Open3D з точністю до 0,004° та 0,002 %. У GICP розбіжність обертання становить 0,074°, що пов'язано з відмінностями у схемі регуляризації та критерії зупинки Open3D. Робастні варіанти не верифікуються, бо в Open3D інша схема оцінки масштабу.
+
+## Вплив порога d_max
+
+Додаткова серія перевіряє, чи залежать висновки від порога відповідності: d_max = 0,05; 0,1; 0,2 у п'яти умовах (базові, шум σ = 0,02, викиди 20 %, перекриття 70 %, кут 45°). Запускати після `python main.py run`, бо рядки для 0,2 беруться з `results/raw.csv`. Триває близько 10 хвилин.
+
+```bash
+python -m src.experiments.dmax_sweep
+```
+
+Результати: `results/dmax.csv`, `results/summary_dmax.csv`, `results/figures/dmax_success.png`. Успіх Tukey від порога майже не залежить, а Point-to-point, Point-to-plane і GICP за викидів стійкі лише при малому d_max.
 
 ## Візуалізація реєстрації
 
@@ -255,7 +266,7 @@ python -m src.experiments.show_results [--cloud sfm_patchmatch] [--seed 0] [--ou
 │   ├── data/               loader.py, prepare.py
 │   ├── geometry/           transform.py, features.py
 │   ├── icp/                core.py, solvers.py, losses.py, variants.py
-│   ├── experiments/        pairs.py, scenarios.py, runner.py, show_results.py
+│   ├── experiments/        pairs.py, scenarios.py, runner.py, show_results.py, dmax_sweep.py
 │   ├── evaluation/         metrics.py, aggregate.py, plots.py, snapshots.py, draw_arch.py
 │   └── verification/       open3d_check.py
 ├── tests/                  pytest
